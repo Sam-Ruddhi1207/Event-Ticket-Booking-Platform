@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign up | EventBook{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Create your account</h1>
+  <p class="muted">It takes less than a minute.</p>
+  <form method="post">
+    <label for="name">Full name</label>
+    <input id="name" name="name" autocomplete="name" required>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" autocomplete="email" required>
+    <label for="password">Password (at least 6 characters)</label>
+    <input id="password" type="password" name="password" minlength="6" autocomplete="new-password" required>
+    <div style="margin-top:20px"><button class="btn full">Create account</button></div>
+  </form>
+  <p class="alt">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

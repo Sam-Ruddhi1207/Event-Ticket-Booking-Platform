@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, seats %}
+{% block title %}Admin | EventBook{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1 class="page-title">Manage events</h1>
+
+  <div class="panel">
+    <h3>Add a new event</h3>
+    <form method="post" class="admin-grid">
+      <div class="span2"><label for="title">Title</label><input id="title" name="title" required></div>
+      <div class="span2"><label for="description">Description</label><textarea id="description" name="description" rows="3"></textarea></div>
+      <div><label for="venue">Venue</label><input id="venue" name="venue" required></div>
+      <div><label for="event_date">Date and time</label><input id="event_date" type="datetime-local" name="event_date" required></div>
+      <div><label for="price">Ticket price (Rs.)</label><input id="price" type="number" step="0.01" min="0" name="price" required></div>
+      <div><label for="seats">Total seats</label><input id="seats" type="number" min="1" name="seats" required></div>
+      <div class="span2" style="margin-top:18px"><button class="btn">Add event</button></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>All events ({{ events|length }})</h3>
+    <div class="table-scroll">
+    <table>
+      <tr><th>Event</th><th>Date</th><th>Price</th><th style="min-width:170px">Seats</th><th></th></tr>
+      {% for e in events %}
+      <tr>
+        <td><b>{{ icon(e.title) }} {{ e.title }}</b><br><span class="muted">{{ e.venue }}</span></td>
+        <td>{{ e.event_date.strftime('%d %b %Y') }}</td>
+        <td>Rs. {{ '%.0f'|format(e.price) }}</td>
+        <td>{{ seats(e) }}</td>
+        <td>
+          <form method="post" action="{{ url_for('delete_event', event_id=e.id) }}" onsubmit="return confirm('Delete this event?')">
+            <button class="btn ghost small">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

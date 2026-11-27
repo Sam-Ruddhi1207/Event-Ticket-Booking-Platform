@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, seats %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <h1>Book tickets for what's on in Kolhapur</h1>
+    <p>Pick an event, choose how many seats you need, and your ticket is confirmed instantly.</p>
+    <form class="search" method="get">
+      <input name="q" placeholder="Search by event or venue" value="{{ search }}" aria-label="Search events">
+      <button class="btn">Search events</button>
+    </form>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="listing-head">
+    <h2>{% if search %}Results for "{{ search }}"{% else %}Upcoming events{% endif %}</h2>
+    <span class="muted">{{ events|length }} event{{ '' if events|length == 1 else 's' }}</span>
+  </div>
+
+  <div class="tickets">
+    {% for e in events %}
+    <article class="ticket">
+      <div class="t-date">
+        <span class="day">{{ e.event_date.strftime('%d') }}</span>
+        <span class="mon">{{ e.event_date.strftime('%b') }}</span>
+        <span class="wk">{{ e.event_date.strftime('%a') }}</span>
+      </div>
+      <div class="t-main">
+        <h3><a href="{{ url_for('event_detail', event_id=e.id) }}">{{ icon(e.title) }} {{ e.title }}</a></h3>
+        <p>{{ e.venue }}</p>
+        <p>{{ e.event_date.strftime('%I:%M %p') }}</p>
+        {% if e.description %}<p class="desc">{{ e.description }}</p>{% endif %}
+      </div>
+      <div class="t-stub">
+        <div class="price">Rs. {{ '%.0f'|format(e.price) }} <small>per ticket</small></div>
+        {{ seats(e) }}
+        {% if e.available_seats > 0 %}
+          <a class="btn full" href="{{ url_for('event_detail', event_id=e.id) }}">Book tickets</a>
+        {% else %}
+          <a class="btn dark full" href="{{ url_for('event_detail', event_id=e.id) }}">View event</a>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="empty">
+      <h3>No events found</h3>
+      <p class="muted">{% if search %}Nothing matches "{{ search }}". Try a different word.{% else %}There are no upcoming events yet.{% endif %}</p>
+      {% if search %}<a class="btn" href="{{ url_for('index') }}">Show all events</a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}My bookings | EventBook{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1 class="page-title">My bookings</h1>
+  <div class="tickets">
+    {% for b in bookings %}
+    <article class="ticket booking {{ 'cancelled' if b.status == 'CANCELLED' }}">
+      <div class="t-main">
+        <h3>{{ icon(b.title) }} {{ b.title }}</h3>
+        <p>{{ b.venue }}</p>
+        <div class="booking-meta">
+          <span>{{ b.event_date.strftime('%d %b %Y, %I:%M %p') }}</span>
+          <span>{{ b.tickets }} ticket{{ '' if b.tickets == 1 else 's' }}</span>
+          <span>Booking #{{ b.id }}</span>
+        </div>
+      </div>
+      <div class="t-stub">
+        <div class="price">Rs. {{ '%.0f'|format(b.total_amount) }}</div>
+        <div><span class="badge {{ b.status }}">{{ 'Confirmed' if b.status == 'CONFIRMED' else 'Cancelled' }}</span></div>
+        {% if b.status == 'CONFIRMED' %}
+          <div class="barcode" aria-hidden="true"></div>
+          <form method="post" action="{{ url_for('cancel_booking', booking_id=b.id) }}" onsubmit="return confirm('Cancel this booking? Your seats will be released.')">
+            <button class="btn ghost small">Cancel booking</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+    {% else %}
+    <div class="empty">
+      <h3>You have no bookings yet</h3>
+      <p class="muted">Pick an event and your tickets will show up here.</p>
+      <a class="btn" href="{{ url_for('index') }}">Browse events</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

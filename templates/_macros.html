@@ -1,0 +1,22 @@
+{% macro icon(title) -%}
+{%- set t = title|lower -%}
+{%- if 'music' in t or 'concert' in t %}🎵
+{%- elif 'dance' in t or 'dj' in t %}💃
+{%- elif 'food' in t %}🍜
+{%- elif 'marathon' in t or 'run' in t %}🏃
+{%- elif 'cricket' in t or 'match' in t %}🏏
+{%- elif 'comedy' in t %}🎤
+{%- elif 'natak' in t or 'play' in t or 'theatre' in t %}🎭
+{%- elif 'photo' in t %}📷
+{%- elif 'python' in t or 'tech' in t or 'workshop' in t or 'startup' in t %}💻
+{%- else %}🎟{% endif -%}
+{%- endmacro %}
+
+{% macro seats(e) -%}
+{%- set booked_pct = ((e.total_seats - e.available_seats) * 100 / e.total_seats)|round|int -%}
+{%- set low = e.available_seats <= (e.total_seats * 0.2) -%}
+<div class="meter {{ 'low' if low }}" title="{{ booked_pct }}% booked"><span style="width:{{ booked_pct }}%"></span></div>
+<div class="seats-note {{ 'low' if low }}">
+  {% if e.available_seats == 0 %}Sold out{% elif low %}Only {{ e.available_seats }} seats left{% else %}{{ e.available_seats }} of {{ e.total_seats }} seats left{% endif %}
+</div>
+{%- endmacro %}

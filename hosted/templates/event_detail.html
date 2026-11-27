@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, seats %}
+{% block title %}{{ event.title }} | EventBook{% endblock %}
+{% block content %}
+<section class="banner">
+  <div class="wrap">
+    <div class="crumbs"><a href="{{ url_for('index') }}">All events</a></div>
+    <h1>{{ icon(event.title) }} {{ event.title }}</h1>
+  </div>
+</section>
+
+<div class="wrap detail">
+  <div class="info-card">
+    <div class="facts">
+      <div class="fact"><b>Date</b>{{ event.event_date.strftime('%A, %d %B %Y') }}</div>
+      <div class="fact"><b>Time</b>{{ event.event_date.strftime('%I:%M %p') }}</div>
+      <div class="fact"><b>Venue</b>{{ event.venue }}</div>
+      <div class="fact"><b>Price</b>Rs. {{ '%.0f'|format(event.price) }} per ticket</div>
+    </div>
+    <h3>About this event</h3>
+    <p>{{ event.description or 'Details will be announced soon.' }}</p>
+  </div>
+
+  <aside class="book-panel">
+    <h3>Get your tickets</h3>
+    {{ seats(event) }}
+    {% if event.available_seats > 0 %}
+    <form method="post" id="bookForm" data-price="{{ event.price }}">
+      <label for="tickets">Number of tickets (1 to 10)</label>
+      <div class="qty">
+        <button type="button" id="minus" aria-label="One fewer ticket">&minus;</button>
+        <input type="number" id="tickets" name="tickets" min="1" max="{{ [10, event.available_seats]|min }}" value="1" required>
+        <button type="button" id="plus" aria-label="One more ticket">+</button>
+      </div>
+      <div class="total"><span>Total</span><strong id="total">Rs. {{ '%.0f'|format(event.price) }}</strong></div>
+      <button class="btn full">Confirm booking</button>
+    </form>
+    {% else %}
+      <p><b>This event is sold out.</b></p>
+      <a class="btn dark full" href="{{ url_for('index') }}">Browse other events</a>
+    {% endif %}
+  </aside>
+</div>
+
+<script>
+(function(){
+  var form = document.getElementById('bookForm'); if(!form) return;
+  var input = document.getElementById('tickets'), total = document.getElementById('total');
+  var price = parseFloat(form.dataset.price), max = parseInt(input.max, 10);
+  function update(){
+    var n = Math.min(Math.max(parseInt(input.value, 10) || 1, 1), max);
+    input.value = n; total.textContent = 'Rs. ' + (price * n).toFixed(0);
+  }
+  document.getElementById('minus').onclick = function(){ input.value = (parseInt(input.value,10)||1) - 1; update(); };
+  document.getElementById('plus').onclick = function(){ input.value = (parseInt(input.value,10)||1) + 1; update(); };
+  input.addEventListener('input', update);
+})();
+</script>
+{% endblock %}
